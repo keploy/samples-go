@@ -114,13 +114,17 @@ func putURL(c *gin.Context) {
 }
 
 func New(host, db string) (*mongo.Client, error) {
+	return newMongoClient(host, db, mongo.Connect)
+}
+
+func newMongoClient(host, db string, connect func(context.Context, ...*options.ClientOptions) (*mongo.Client, error)) (*mongo.Client, error) {
 	clientOptions := options.Client()
 
 	clientOptions.ApplyURI("mongodb://" + host + "/" + db + "?retryWrites=true&w=majority")
 
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), mongoStartupTimeout)
 	defer cancel()
-	return mongo.Connect(ctx, clientOptions)
+	return connect(ctx, clientOptions)
 }
 
 func GenerateShortLink(initialLink string) string {

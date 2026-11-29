@@ -14,6 +14,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/readpref"
 	"go.uber.org/zap"
 )
 
@@ -43,10 +44,7 @@ func main() {
 	}
 	// One ping, on the app's one client, as it starts: its connection to
 	// MongoDB is made here, before any request or message.
-	pingCtx, cancelPing := context.WithTimeout(context.Background(), 10*time.Second)
-	err = client.Ping(pingCtx, nil)
-	cancelPing()
-	if err != nil {
+	if err := pingMongo(context.Background(), client); err != nil {
 		logger.Fatal("failed to ping MongoDB", zap.Error(err))
 	}
 	db := client.Database(dbName)
@@ -90,6 +88,25 @@ func main() {
 	}
 	logger.Info("Server is listening on port 8080")
 	logger.Info("server exiting")
+}
+
+// mongoStartupTimeout bounds MongoDB connection setup and the startup ping.
+// On a fresh driver client, Ping runs two sequential handshakes (SDAM server
+// discovery, then pool checkout + ping), so a loaded CI runner that stretches
+// each phase past a few seconds needs more than a single mongoCallTimeout
+// (30 s): twice that (60 s) gives both phases headroom while staying a plain
+// client-side context deadline (no maxTimeMS on the wire).
+const mongoStartupTimeout = 2 * mongoCallTimeout
+
+type mongoPinger interface {
+	Ping(context.Context, *readpref.ReadPref) error
+}
+
+// pingMongo runs the startup MongoDB ping under mongoStartupTimeout.
+func pingMongo(ctx context.Context, client mongoPinger) error {
+	pingCtx, cancel := context.WithTimeout(ctx, mongoStartupTimeout)
+	defer cancel()
+	return client.Ping(pingCtx, nil)
 }
 
 // newRouter is the app's routes; /healthz answers from rd.
