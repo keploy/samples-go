@@ -15,8 +15,13 @@ Traffic for recording is scripted in `curl.sh` (both endpoints). The same corner
 Install Keploy (see the [Keploy installation docs](https://keploy.io/docs/server/installation/)), then:
 
 ```bash
+# /via-proxy fetches through HTTP_PROXY/HTTPS_PROXY: point both at a
+# reachable HTTP proxy first (any local proxy, e.g. tinyproxy on :3128),
+# or the app will fetch directly and no CONNECT tunnel is recorded.
+export HTTPS_PROXY=http://localhost:3128 HTTP_PROXY=http://localhost:3128
 sudo keploy record -c "go run ."
 bash curl.sh   # in another terminal, while recording
+# Ctrl+C in the recording terminal to stop recording, then:
 sudo keploy test -c "go run ." --delay 10
 ```
 

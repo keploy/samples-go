@@ -15,9 +15,11 @@ This directory is self-contained for Docker-based recording (Dockerfile, docker-
 Install Keploy (see the [Keploy installation docs](https://keploy.io/docs/server/installation/)), then:
 
 ```bash
+docker compose down   # if the Run step left it up: recording must start the app itself
 sudo keploy record -c "docker compose up"
 bash run_random_1000.sh   # in another terminal, while recording
+# Ctrl+C in the recording terminal to stop recording, then:
 sudo keploy test -c "docker compose up" --delay 10
 ```
 
-Compare the deduplicated mock count in `keploy/test-set-*/mocks.yaml` against the number of requests driven.
+Identical repeated requests collapse during recording (record-side static dedup), so the recorded mock count in `keploy/test-set-*/mocks.yaml` should be far smaller than the 1000 requests driven — that gap is the dedup working.

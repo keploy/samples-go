@@ -9,7 +9,7 @@ git clone https://github.com/keploy/samples-go.git && cd samples-go/dns-dedup
 go mod download && go run .
 ```
 
-Traffic is scripted in `curl.sh`; check the recorded `mocks.yaml` to see one deduplicated DNS mock per domain rather than one per answer.
+Traffic is scripted in `curl.sh`; check the recorded `mocks.yaml`: ~40 lookups collapse to a handful of DNS mocks (CI asserts fewer than 15), not one per answer.
 ## Record and replay with Keploy
 
 Install Keploy (see the [Keploy installation docs](https://keploy.io/docs/server/installation/)), then:
@@ -17,7 +17,8 @@ Install Keploy (see the [Keploy installation docs](https://keploy.io/docs/server
 ```bash
 sudo keploy record -c "go run ."
 bash curl.sh   # in another terminal, while recording
+# Ctrl+C in the recording terminal to stop recording, then:
 sudo keploy test -c "go run ." --delay 10
 ```
 
-On replay the rotating answers are served from the deduplicated recording.
+On replay, DNS answers are served from the recorded mocks.

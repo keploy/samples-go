@@ -6,7 +6,8 @@ gRPC server (port 50051) backed by MongoDB, with a separate `client/` program an
 
 ```bash
 git clone https://github.com/keploy/samples-go.git && cd samples-go/grpc-mongo
-docker compose up -d mongo   # dependency, then: go mod download && go run .
+docker compose up -d mongo
+go mod download && go run .
 ```
 
 The directory ships its own `docker-compose.yml` (MongoDB 7), `keploy.yml`, and a `client/` program to drive RPCs during recording. Proto sources live in `proto/`.
@@ -16,8 +17,9 @@ Install Keploy (see the [Keploy installation docs](https://keploy.io/docs/server
 
 ```bash
 sudo keploy record -c "go run ."
-# run the sample client against the server while recording (see client/)
+# in a second terminal, while recording: drive RPCs with the sample client
 go run ./client
+# Ctrl+C in the recording terminal to stop recording, then:
 sudo keploy test -c "go run ." --delay 10
 ```
 

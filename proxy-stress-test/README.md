@@ -15,9 +15,14 @@ Topology: the app (`proxyStressApp`) talks to `postgres:16-alpine`; `vimagick/ti
 Install Keploy (see the [Keploy installation docs](https://keploy.io/docs/server/installation/)), then:
 
 ```bash
-sudo keploy record -c "docker compose up"
-curl -X POST http://localhost:8080/api/transfer -d '<transfer payload>'   # see main.go for payload fields; drive repeatedly for load
-sudo keploy test -c "docker compose up" --delay 10
+docker compose down   # if the Run step left it up: recording must start the stack itself
+sudo keploy record -c "docker compose up" --container-name proxyStressApp
+# in another terminal, while recording (the endpoints take no request body):
+curl http://localhost:8080/api/transfer
+curl http://localhost:8080/api/batch-transfer
+curl http://localhost:8080/api/post-transfer
+# Ctrl+C in the recording terminal to stop recording, then:
+sudo keploy test -c "docker compose up" --container-name proxyStressApp --delay 10
 ```
 
 Watch mock counts and replay duration as the connection count grows — this sample exists to catch proxy throughput and mock-store regressions.

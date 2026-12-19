@@ -15,8 +15,10 @@ Self-contained under Docker (`Dockerfile`, `docker-compose.yaml` publishing 8080
 Install Keploy (see the [Keploy installation docs](https://keploy.io/docs/server/installation/)), then:
 
 ```bash
+docker compose down   # if the Run step left it up: recording must start the app itself
 sudo keploy record -c "docker compose up"
-curl http://localhost:8080/   # plus the routes exercised by the CI script
+curl http://localhost:8080/api/locations   # in another terminal, while recording (routes live under /api; / alone is a 404)
+# Ctrl+C in the recording terminal to stop recording, then:
 sudo keploy test -c "docker compose up" --delay 10
 ```
 
