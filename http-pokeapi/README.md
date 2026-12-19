@@ -16,10 +16,10 @@ Install Keploy (see the [Keploy installation docs](https://keploy.io/docs/server
 
 ```bash
 docker compose down   # if the Run step left it up: recording must start the app itself
-sudo keploy record -c "docker compose up"
+sudo keploy record -c "docker compose up" --container-name http-pokeapi --build-delay 30
 curl http://localhost:8080/api/locations   # in another terminal, while recording (routes live under /api; / alone is a 404)
 # Ctrl+C in the recording terminal to stop recording, then:
-sudo keploy test -c "docker compose up" --delay 10
+sudo keploy test -c "docker compose up" --container-name http-pokeapi --build-delay 30 --delay 10
 ```
 
 Note the committed `http-pokeapi` binary in this directory is a build artifact, not source — rebuild from `main.go`/`greet.go` instead of running it.

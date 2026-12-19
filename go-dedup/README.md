@@ -16,10 +16,10 @@ Install Keploy (see the [Keploy installation docs](https://keploy.io/docs/server
 
 ```bash
 docker compose down   # if the Run step left it up: recording must start the app itself
-sudo keploy record -c "docker compose up"
+sudo keploy record -c "docker compose up" --container-name dedup-go --build-delay 30
 bash run_random_1000.sh   # in another terminal, while recording
 # Ctrl+C in the recording terminal to stop recording, then:
-sudo keploy test -c "docker compose up" --delay 10
+sudo keploy test -c "docker compose up" --container-name dedup-go --build-delay 30 --delay 10
 ```
 
 Identical repeated requests collapse during recording (record-side static dedup), so the recorded mock count in `keploy/test-set-*/mocks.yaml` should be far smaller than the 1000 requests driven — that gap is the dedup working.

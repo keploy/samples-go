@@ -16,13 +16,13 @@ Install Keploy (see the [Keploy installation docs](https://keploy.io/docs/server
 
 ```bash
 docker compose down   # if the Run step left it up: recording must start the stack itself
-sudo keploy record -c "docker compose up" --container-name proxyStressApp
+sudo keploy record -c "docker compose up" --container-name proxyStressApp --build-delay 30
 # in another terminal, while recording (the endpoints take no request body):
 curl http://localhost:8080/api/transfer
 curl http://localhost:8080/api/batch-transfer
 curl http://localhost:8080/api/post-transfer
 # Ctrl+C in the recording terminal to stop recording, then:
-sudo keploy test -c "docker compose up" --container-name proxyStressApp --delay 10
+sudo keploy test -c "docker compose up" --container-name proxyStressApp --build-delay 30 --delay 10
 ```
 
 Watch mock counts and replay duration as the connection count grows — this sample exists to catch proxy throughput and mock-store regressions.
