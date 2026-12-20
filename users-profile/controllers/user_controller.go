@@ -144,7 +144,8 @@ func DeleteAUser() gin.HandlerFunc {
 
 		objID, _ := primitive.ObjectIDFromHex(userID)
 
-		result, err := userCollection.DeleteOne(c.Request.Context(), bson.M{"id": objID})
+		// POST /user returns _id, while GET returns the separate id field; accept either.
+		result, err := userCollection.DeleteOne(c.Request.Context(), bson.M{"$or": []bson.M{{"_id": objID}, {"id": objID}}})
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, responses.UserResponse{Status: http.StatusInternalServerError, Message: "error", Data: map[string]interface{}{"data": err.Error()}})
 			return
